@@ -64,6 +64,15 @@ jobs:
           path: notify_state.json
           key: notify-rss-snapshot-v1-${{ github.run_id }}
 
+      # GitHub はコミットが60日ないリポジトリの定期実行を自動停止する。
+      # 毎回ワークフロー自身を「有効化」し直して、停止までのカウントをリセットする（2026-12-11 追加）。
+      - name: Keep schedule alive
+        if: always()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/daily-report.yml/enable"
+
       - uses: actions/upload-pages-artifact@v3
         with:
           path: public
